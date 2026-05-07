@@ -1,0 +1,113 @@
+# HappyGhastAirport 配置文件
+#
+# 说明：
+# - 本插件依赖 Vault 经济系统来收取押金与结算费用
+# - 除非你明确知道自己在做什么，否则不要删除键名；只修改数值
+#
+# 管理员快速开始：
+# 1) /hga airport create <id>
+# 2) 手持 wand.material 物品，左键方块设置点A，右键方块设置点B
+# 3) /hga airport setregion <id>
+# 4) 站在乐魂生成位置：/hga airport setspawn <id>
+# 5) 看着一个告示牌方块：/hga airport setconsole <id>
+# 6) 玩家右键该告示牌即可打开租赁界面
+
+vault:
+  # 是否强制要求 Vault 经济可用；为 true 时，如果未检测到经济系统将直接禁用本插件
+  require: true
+
+airport:
+  # 用于检测“进入机场范围”的轮询间隔（tick）；20 tick = 1 秒
+  monitor_interval_ticks: 20
+
+  # 选区工具（管理员设置机场范围时使用）
+  wand:
+    # 选区物品材质名（与 /give 的物品名一致）
+    material: STICK
+    # 选区提示消息
+    message_select_a: "已设置点A：{world} {x} {y} {z}"
+    message_select_b: "已设置点B：{world} {x} {y} {z}"
+
+happy_ghast:
+  # 生成的实体类型名（1.21.8+ 新增快乐恶魂：HAPPY_GHAST）
+  # 如果填写了一个服务端不支持的实体类型，插件会尝试回退到 HAPPY_GHAST，再回退到 GHAST
+  entity_type: HAPPY_GHAST
+  # 自定义名称（留空则不设置）
+  custom_name: "乐魂"
+  # 生成后是否自动让玩家乘坐
+  mount_player: true
+
+  harness:
+    # 挽具物品材质名（1.21.8+ 快乐恶魂挽具有 16 种颜色，材质名形如：<颜色>_HARNESS）
+    # 示例：WHITE_HARNESS、LIGHT_BLUE_HARNESS、BLACK_HARNESS
+    # 如果填写 HARNESS，插件会自动按 WHITE_HARNESS 处理（兼容旧配置写法）
+    # 若服务器没有该材质，会回退到 LEATHER_HORSE_ARMOR 并按颜色染色（如果可染色）。
+    material: LIGHT_BLUE_HARNESS
+    # 颜色（RGB 十六进制，不带 #），仅在回退到皮革类物品时生效（正常情况下用不到）
+    leather_color_rgb: "7FD4FF"
+
+  attributes:
+    # 自定义属性 minecraft:flying_speed
+    # 说明：1.21.2+ 属性名从 minecraft:generic.flying_speed 迁移为 minecraft:flying_speed；插件会自动兼容两者
+    flying_speed: 0.12
+
+rent:
+  # 租赁押金：租赁时一次性收取；归还时退还（然后扣除租赁费用）
+  deposit: 500.0
+
+  # 是否允许一个玩家同时租赁多只乐魂
+  allow_multiple: false
+
+  # 玩家下线时如何处理正在租赁的乐魂
+  on_quit:
+    # true：立即取消租赁并退还押金（不收取租赁费用）
+    # false：保留乐魂与租赁记录（不推荐，可能导致押金长时间占用）
+    cancel_and_refund_deposit: true
+
+  # 是否保护正在租赁的乐魂不被伤害（推荐开启）
+  protect_entity: true
+
+pricing:
+  # 计费模式：
+  # - FLAT：每次归还收取固定费用
+  # - DISTANCE：按“始发机场生成点”到“目的机场生成点”的直线距离计费
+  # - DURATION：按租赁时长计费（从生成到归还）
+  mode: FLAT
+
+  # 所有计费模式都会应用的限制
+  limits:
+    min_fee: 0.0
+    max_fee: 1000000.0
+
+  flat:
+    fee: 50.0
+
+  distance:
+    base_fee: 20.0
+    fee_per_block: 0.05
+
+  duration:
+    base_fee: 10.0
+    fee_per_minute: 2.0
+    # 向上取整到整分钟；为 false 时按实际分钟（小数）计费
+    ceil_minutes: true
+
+messages:
+  prefix: "§b[乐魂机场]§r "
+  no_airport: "机场不存在：{id}"
+  airport_created: "已创建机场：{id}"
+  airport_deleted: "已删除机场：{id}"
+  airport_list_header: "机场列表："
+  airport_list_line: " - {id} ({world})"
+  airport_set_region: "已设置机场范围：{id}"
+  airport_set_spawn: "已设置生成点：{id}"
+  airport_set_console: "已绑定控制台告示牌：{id}"
+  need_selection: "请先使用选区工具设置点A与点B"
+  need_look_sign: "请看着一个告示牌方块"
+  vault_missing: "未检测到 Vault 经济系统，无法租赁"
+  already_renting: "你已经在租赁一只乐魂了"
+  deposit_paid: "已收取押金：{amount}"
+  deposit_refunded: "押金已退还：{amount}"
+  fee_charged: "已扣除租赁费用：{amount}"
+  rent_success: "租赁成功，请起飞"
+  return_success: "已归还乐魂：{from} -> {to}"

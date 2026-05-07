@@ -1,0 +1,12 @@
+name: HappyGhastAirport
+version: '${version}'
+
+main: fun.cblf.happyGhastAirport.HappyGhastAirport
+api-version: '1.21.11'
+load: POSTWORLD
+
+dependencies:
+  server:
+    Vault:
+      required: false
+      load: BEFORE
